@@ -1,0 +1,11 @@
+# Datos reales y secretos: nunca se suben al despliegue
+.env
+.env.*
+!.env.example
+data/
+informes/
+_backup/
+.git/
+.next/
+node_modules/
+*.tsbuildinfo

@@ -1,0 +1,57 @@
+# Dependencias y compilaciones
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+.turbo/
+
+# Secretos: nunca se suben (solo se versiona .env.example, sin valores)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+info.txt
+
+# Datos reales y personales: publicadores, territorios, planos, importaciones
+data/
+informes/
+_backup/
+uploads/
+imports/
+exports/
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.json.bak
+*.dump
+*.sql.gz
+*.pdf
+*.doc
+*.docx
+*.ods
+*.odt
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.gif
+*.bak
+*.zip
+
+# Notas privadas, logs y editores
+*.log
+*.local.md
+NOTAS*
+.claude/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

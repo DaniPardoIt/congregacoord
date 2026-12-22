@@ -1,0 +1,1 @@
+ALTER TABLE "asignacion" ADD COLUMN IF NOT EXISTS "persona_eliminada" text;

@@ -1,0 +1,15 @@
+# Solo la base de datos, para desarrollo local: docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: territorios
+      POSTGRES_PASSWORD: territorios
+      POSTGRES_DB: territorios
+    ports:
+      # Solo accesible desde este equipo (no desde la red local ni internet)
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

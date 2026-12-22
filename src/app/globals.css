@@ -1,0 +1,220 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Escala cromática de la web. 500 = color base indicado por Dani:
+ * verde #80EF80, naranja #F27430, pizarra #384959. Se usa igual en landing, 404, intranet y legales.
+ * Texto normal: pizarra sobre blanco o pizarra-50 (WCAG AA). Verde y naranja: acentos o fondos con texto pizarra-900.
+ */
+@theme {
+  --color-verde-50: #F1FDF1;
+  --color-verde-100: #DFFBDF;
+  --color-verde-200: #C9F8C9;
+  --color-verde-300: #B0F5B0;
+  --color-verde-400: #99F299;
+  --color-verde-500: #80EF80;
+  --color-verde-600: #4AE84A;
+  --color-verde-700: #1ACC1A;
+  --color-verde-800: #118811;
+  --color-verde-900: #073607;
+
+  --color-naranja-50: #FEF5F1;
+  --color-naranja-100: #FCE1D2;
+  --color-naranja-200: #FAC7AB;
+  --color-naranja-300: #F7AA81;
+  --color-naranja-400: #F5905A;
+  --color-naranja-500: #F27430;
+  --color-naranja-600: #E65A0E;
+  --color-naranja-700: #B0450B;
+  --color-naranja-800: #7A3008;
+  --color-naranja-900: #3A1704;
+
+  --color-pizarra-50: #F6F7F9;
+  --color-pizarra-100: #D3DCE3;
+  --color-pizarra-200: #A8B9C8;
+  --color-pizarra-300: #7993AB;
+  --color-pizarra-400: #567088;
+  --color-pizarra-500: #384959;
+  --color-pizarra-600: #32414F;
+  --color-pizarra-700: #293642;
+  --color-pizarra-800: #212B35;
+  --color-pizarra-900: #181F26;
+}
+
+/* Tokens semánticos del proyecto: colores de estado y semáforo */
+@theme inline {
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-heading: var(--font-sans);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-ko: var(--ko);
+  --color-ko-soft: var(--ko-soft);
+  --color-asignado: var(--asignado);
+  --color-asignado-soft: var(--asignado-soft);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: var(--color-pizarra-900);
+  --foreground: var(--color-pizarra-50);
+  --card: var(--color-pizarra-800);
+  --card-foreground: var(--color-pizarra-50);
+  --popover: var(--color-pizarra-800);
+  --popover-foreground: var(--color-pizarra-50);
+  /* Botón principal: claro sobre fondo oscuro */
+  --primary: var(--color-pizarra-100);
+  --primary-foreground: var(--color-pizarra-900);
+  --secondary: var(--color-pizarra-700);
+  --secondary-foreground: var(--color-pizarra-50);
+  --muted: var(--color-pizarra-700);
+  --muted-foreground: var(--color-pizarra-200);
+  --accent: var(--color-pizarra-700);
+  --accent-foreground: var(--color-pizarra-50);
+  --destructive: oklch(0.7 0.19 25);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: var(--color-pizarra-300);
+
+  /* Estados y semáforo: los fondos suaves son tintes translúcidos sobre el oscuro */
+  --ok: oklch(0.62 0.13 155);
+  --ok-soft: oklch(0.5 0.1 155 / 0.25);
+  --warning: oklch(0.78 0.16 85);
+  --warning-soft: oklch(0.55 0.12 85 / 0.25);
+  --ko: oklch(0.56 0.2 27);
+  --ko-soft: oklch(0.5 0.18 27 / 0.3);
+  --asignado: var(--color-pizarra-200);
+  --asignado-soft: oklch(0.5 0.05 265 / 0.3);
+
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.5rem;
+  --sidebar: oklch(0.2 0.02 265);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: var(--color-pizarra-500);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.28 0.02 265);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1 {
+    @apply mb-4 text-2xl font-semibold tracking-tight;
+  }
+  h2 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+  h1,
+  h2,
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* Barra de desplazamiento fina y oscura para listas dentro de modales */
+.scroll-fino {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.scroll-fino::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-fino::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scroll-fino::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 9999px;
+}
