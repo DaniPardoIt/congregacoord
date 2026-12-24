@@ -11,6 +11,7 @@ import { BotonEliminarFila, EliminarProvider } from "@/components/EliminarProvid
 import { FiltrosListado } from "@/components/FiltrosListado";
 import { TablaDatos, type ColumnaDatos } from "@/components/TablaDatos";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PaginacionListado, TAMANO_PAGINA, paginaDesdeParametro } from "@/components/PaginacionListado";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -70,6 +71,12 @@ export default async function TerritoriosPage({ params, searchParams }: { params
     if (desc) filas.reverse();
   }
   const agrupar = orden === "zona";
+  // Paginación en el servidor: el total de filas filtradas se mantiene para el contador
+  const totalFiltradas = filas.length;
+  const pagina = paginaDesdeParametro(sp.page);
+  const paginasTotales = Math.max(1, Math.ceil(totalFiltradas / TAMANO_PAGINA));
+  const paginaActual = Math.min(pagina, paginasTotales);
+  filas = filas.slice((paginaActual - 1) * TAMANO_PAGINA, paginaActual * TAMANO_PAGINA);
 
   const asignados = todas.filter((t) => t.estado === "asignado");
   const cuenta = {
@@ -128,7 +135,7 @@ export default async function TerritoriosPage({ params, searchParams }: { params
         {ninguna && <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">Ninguna zona seleccionada. Marca al menos una zona para ver territorios.</p>}
       </div>
 
-      <p className="mb-3 text-sm text-muted-foreground">{filas.length} territorios</p>
+      <p className="mb-3 text-sm text-muted-foreground">{totalFiltradas} territorios</p>
 
       <EliminarProvider>
         <TablaDatos<FilaTerritorio>
@@ -153,6 +160,8 @@ export default async function TerritoriosPage({ params, searchParams }: { params
           }
         />
       </EliminarProvider>
+
+      <PaginacionListado pagina={paginaActual} total={totalFiltradas} urlBase={`${ruta}/territorios`} parametros={new URLSearchParams([...base, ["orden", orden], ...(desc ? [["dir", "desc"]] : [])])} />
 
       {gestionar && (
         <Card className="mt-8">
