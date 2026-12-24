@@ -10,6 +10,7 @@ import { ApiForm } from "@/components/ApiForm";
 import { FiltrosListado } from "@/components/FiltrosListado";
 import { TablaDatos, type ColumnaDatos } from "@/components/TablaDatos";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ChevronDown } from "lucide-react";
 import { PaginacionListado, TAMANO_PAGINA, paginaDesdeParametro } from "@/components/PaginacionListado";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -76,6 +77,13 @@ export default async function TerritoriosPage({ params, searchParams }: { params
   const paginasTotales = Math.max(1, Math.ceil(totalFiltradas / TAMANO_PAGINA));
   const paginaActual = Math.min(pagina, paginasTotales);
   filas = filas.slice((paginaActual - 1) * TAMANO_PAGINA, paginaActual * TAMANO_PAGINA);
+  // Secciones por zona para la vista móvil (la misma zona puede aparecer en varias páginas)
+  const zonasAgrupadas: { zona: string; filas: FilaTerritorio[] }[] = [];
+  for (const f of filas) {
+    const ultima = zonasAgrupadas[zonasAgrupadas.length - 1];
+    if (ultima && ultima.zona === f.zona) ultima.filas.push(f);
+    else zonasAgrupadas.push({ zona: f.zona, filas: [f] });
+  }
 
   const asignados = todas.filter((t) => t.estado === "asignado");
   const cuenta = {
@@ -136,12 +144,22 @@ export default async function TerritoriosPage({ params, searchParams }: { params
 
       <p className="mb-3 text-sm text-muted-foreground">{totalFiltradas} territorios</p>
 
-      <TablaDatos<FilaTerritorio>
+      {agrupar ? (
+        <div className="grid gap-2 md:hidden">
+          {zonasAgrupadas.map((g) => (
+            <details key={g.zona} open className="group rounded-lg border bg-card [&_summary::-webkit-details-marker]:hidden">
+              <summary className="sticky top-14 z-10 flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-t-lg bg-background px-3 py-2 font-semibold select-none">
+                <span className="flex items-center gap-2">
+                  <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />
+                  {g.zona}
+                </span>
+                <span className="text-sm font-normal text-muted-foreground tabular-nums">{g.filas.length}</span>
+              </summary>
+              <TablaDatos<FilaTerritorio>
+                filas={g.filas}
+                claveFila={(t) => t.id}
+                vacia="No hay territorios con estos filtros."
           columnas={columnas}
-          filas={filas}
-          claveFila={(t) => t.id}
-          vacia="No hay territorios con estos filtros."
-          grupo={agrupar ? (t, anterior) => (!anterior || anterior.zona !== t.zona ? <Link href={`${ruta}/territorios/zonas/${t.zonaId}`} className="underline-offset-4 hover:underline">{t.zona}</Link> : null) : undefined}
           claseFila={(t) => (t.semaforo === "ko" ? "bg-ko-soft" : t.semaforo === "warning" ? "bg-warning-soft" : undefined)}
           vistaMovil={(t) => (
             <Link href={`${ruta}/territorios/${t.id}`} className="flex min-h-11 flex-col justify-center gap-0.5 rounded-lg px-3 py-2 hover:no-underline">
@@ -155,7 +173,33 @@ export default async function TerritoriosPage({ params, searchParams }: { params
               </span>
             </Link>
           )}
-        />
+              />
+            </details>
+          ))}
+        </div>
+      ) : null}
+      <div className={agrupar ? "hidden md:block" : undefined}>
+        <TablaDatos<FilaTerritorio>
+            columnas={columnas}
+            filas={filas}
+            claveFila={(t) => t.id}
+            vacia="No hay territorios con estos filtros."
+            grupo={agrupar ? (t, anterior) => (!anterior || anterior.zona !== t.zona ? <Link href={`${ruta}/territorios/zonas/${t.zonaId}`} className="underline-offset-4 hover:underline">{t.zona}</Link> : null) : undefined}
+            claseFila={(t) => (t.semaforo === "ko" ? "bg-ko-soft" : t.semaforo === "warning" ? "bg-warning-soft" : undefined)}
+            vistaMovil={(t) => (
+              <Link href={`${ruta}/territorios/${t.id}`} className="flex min-h-11 flex-col justify-center gap-0.5 rounded-lg px-3 py-2 hover:no-underline">
+                <span className="flex items-center gap-2">
+                  <span className="font-semibold">{t.codigo}</span>
+                  <EtiquetaEstado estado={t.estado} />
+                  <span className="ml-auto flex items-center gap-1.5 text-sm tabular-nums"><Punto s={t.semaforo} />{t.dias !== null ? `${t.dias} d` : ""}</span>
+                </span>
+                <span className="truncate text-sm text-muted-foreground">
+                  {t.personaRef ?? (t.estado === "disponible" || t.estado === "nunca" ? (t.fechaRef ? `Disponible desde ${fmtFecha(t.fechaRef)}` : "Disponible") : t.nombre ?? "")}
+                </span>
+              </Link>
+            )}
+          />
+      </div>
 
       <PaginacionListado pagina={paginaActual} total={totalFiltradas} urlBase={`${ruta}/territorios`} parametros={new URLSearchParams([...base, ["orden", orden], ...(desc ? [["dir", "desc"]] : [])])} />
 
