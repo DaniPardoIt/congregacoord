@@ -28,6 +28,8 @@ type Props<T> = {
   grupo?: (fila: T, anterior: T | undefined) => ReactNode | null;
   /** Clase extra por fila (p. ej. semáforo). */
   claseFila?: (fila: T) => string | undefined;
+  /** Vista compacta para móvil: sustituye a las celdas en pantallas pequeñas. */
+  vistaMovil?: (fila: T) => ReactNode;
 };
 
 /**
@@ -36,7 +38,7 @@ type Props<T> = {
  * - Móvil: cada fila se apila como tarjeta; cada celda muestra su etiqueta (data-label) y la columna
  *   principal va como título. La cabecera se oculta visualmente pero sigue en el DOM para lectores de pantalla.
  */
-export function TablaDatos<T>({ columnas, filas, claveFila, vacia, acciones, grupo, claseFila }: Props<T>) {
+export function TablaDatos<T>({ columnas, filas, claveFila, vacia, acciones, grupo, claseFila, vistaMovil }: Props<T>) {
   if (filas.length === 0) {
     return <div className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">{vacia ?? "Sin datos."}</div>;
   }
@@ -69,16 +71,24 @@ export function TablaDatos<T>({ columnas, filas, claveFila, vacia, acciones, gru
                 )}
                 <TableRow
                   className={cn(
-                    "max-md:mb-3 max-md:block max-md:rounded-lg max-md:border max-md:bg-card max-md:p-3",
+                    "max-md:mb-3 max-md:block max-md:rounded-lg max-md:border max-md:bg-card",
+                    !vistaMovil && "max-md:p-3",
+                    vistaMovil && "max-md:mb-2 max-md:p-0",
                     claseFila?.(fila),
                   )}
                 >
+                  {vistaMovil && (
+                    <TableCell colSpan={totalColumnas} className="md:hidden block p-0 whitespace-normal">
+                      {vistaMovil(fila)}
+                    </TableCell>
+                  )}
                   {columnas.map((c) => (
                     <TableCell
                       key={c.clave}
                       data-label={c.principal ? undefined : etiquetaDe(c) ? `${etiquetaDe(c)}:` : undefined}
                       className={cn(
-                        "md:px-4 md:py-3 max-md:block max-md:whitespace-normal max-md:border-0 max-md:p-1 max-md:text-left",
+                        "md:px-4 md:py-3 max-md:whitespace-normal max-md:border-0 max-md:p-1 max-md:text-left",
+                        vistaMovil ? "max-md:hidden" : "max-md:block",
                         !c.principal &&
                           "max-md:before:mr-2 max-md:before:font-normal max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)]",
                         c.principal && "max-md:text-base max-md:font-semibold max-md:break-words",
