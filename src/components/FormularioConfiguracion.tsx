@@ -74,6 +74,7 @@ const Esquema = z
     solicitudListado: z.boolean(),
     solicitudZonaIds: z.array(z.number().int().positive()),
     solicitudLimite: z.number(),
+    solicitudAsignacionAutomatica: z.boolean(),
   })
   .superRefine((v, ctx) => {
     if (!v.activo) return;
@@ -109,6 +110,7 @@ function aValores(i: Inicial): Valores {
     solicitudListado: i.config.solicitudes.listado,
     solicitudZonaIds: i.config.solicitudes.zonaIds,
     solicitudLimite: i.config.solicitudes.limiteListado,
+    solicitudAsignacionAutomatica: i.config.solicitudes.asignacionAutomatica,
   };
 }
 
@@ -163,6 +165,7 @@ export function FormularioConfiguracion({ api, inicial, version, zonas, editarId
                 listado: v.solicitudListado,
                 zonaIds: v.solicitudZonaIds,
                 limiteListado: v.solicitudLimite,
+                asignacionAutomatica: v.solicitudListado && v.solicitudAsignacionAutomatica,
               },
             },
           }
@@ -440,6 +443,19 @@ export function FormularioConfiguracion({ api, inicial, version, zonas, editarId
                     />
                     {solicitudListado && (
                       <Anidado>
+                        <Controller
+                          name="solicitudAsignacionAutomatica"
+                          control={control}
+                          render={({ field }) => (
+                            <Field orientation="horizontal">
+                              <Switch id="solicitud-automatica" checked={field.value} onCheckedChange={field.onChange} />
+                              <div className="grid gap-1">
+                                <FieldLabel htmlFor="solicitud-automatica" className="font-normal">Asignar territorio automáticamente</FieldLabel>
+                                <FieldDescription>Si está activo, pedir un territorio concreto lo asigna al instante, sin aprobación. Si está apagado, cada petición queda pendiente.</FieldDescription>
+                              </div>
+                            </Field>
+                          )}
+                        />
                         <Controller
                           name="solicitudZonaIds"
                           control={control}

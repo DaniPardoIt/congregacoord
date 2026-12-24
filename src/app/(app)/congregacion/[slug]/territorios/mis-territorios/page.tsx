@@ -181,7 +181,7 @@ export default async function MisTerritoriosPage({ params }: { params: Promise<{
       {sol.permitir && sol.listado && (
       <section className="mt-8 grid gap-3">
         <h2>Territorios libres</h2>
-        <p className="text-sm text-muted-foreground">Puedes pedir cualquiera de estos. Un colaborador o un administrador tendrá que aprobar la petición.</p>
+        <p className="text-sm text-muted-foreground">Puedes pedir cualquiera de estos. {sol.asignacionAutomatica ? "Se te asignará al instante." : "Un colaborador o un administrador tendrá que aprobar la petición."}</p>
         <TablaDatos<FilaTerritorio>
           columnas={colLibres}
           filas={libres}
