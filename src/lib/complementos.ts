@@ -43,6 +43,8 @@ export const SolicitudesSchema = z
     listado: z.boolean(),
     zonaIds: z.array(z.number().int().positive()).max(500),
     limiteListado: z.number().int().min(1).max(500),
+    /** Solo con el listado activo: pedir un territorio concreto lo asigna al instante, sin aprobación. */
+    asignacionAutomatica: z.boolean(),
   })
   .strict();
 
@@ -65,7 +67,7 @@ export const CONFIG_TERRITORIOS_DEFECTO: ConfigTerritorios = {
   semaforo: { diasAviso: 90, diasCaducado: 120 },
   filtroDefecto: { estado: "", zonaIds: [], orden: "zona", dir: "asc" },
   maxPorPublicador: null,
-  solicitudes: { permitir: false, listado: false, zonaIds: [], limiteListado: 20 },
+  solicitudes: { permitir: false, listado: false, zonaIds: [], limiteListado: 20, asignacionAutomatica: false },
 };
 
 function objeto(v: unknown): Record<string, unknown> {

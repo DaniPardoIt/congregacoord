@@ -8,7 +8,9 @@ import { validar } from "@/lib/api";
 import { EsquemaSolicitud } from "@/lib/esquemas";
 import { obtenerTerritorio } from "@/lib/territorios";
 import { asignacionAbierta, excedeMaximo, misTerritoriosActivo, personaDeUsuario } from "@/lib/misTerritorios";
-import { ErrorNegocio, bloquearPersonaId, bloquearTerritorio } from "@/lib/errores";
+import { ErrorNegocio, bloquearPersonaId, bloquearTerritorio, esClaveForanea, esDuplicado } from "@/lib/errores";
+import { validarAsignacion } from "@/lib/asignaciones";
+import { hoy } from "@/lib/util";
 import { registrarEvento } from "@/lib/limite";
 
 /**
@@ -43,7 +45,7 @@ export async function POST(req: Request, ctx: SlugParams) {
   }
 
   try {
-    const s = await db.transaction(async (tx) => {
+    const s: { id: number; automatica?: true } = await db.transaction(async (tx) => {
       // Bloqueos en el mismo orden que el resto de rutas: primero territorio, luego publicador
       if (t) await bloquearTerritorio(tx, t.id);
       await bloquearPersonaId(tx, personaId);
@@ -88,6 +90,33 @@ export async function POST(req: Request, ctx: SlugParams) {
         if (tope) throw new ErrorNegocio(tope);
       }
 
+      // Asignación automática: solo con el listado activo y la opción marcada. Asigna al instante y
+      // registra la petición como aprobada, sin pasar por un colaborador.
+      if (t && b.tipo === "solicitar" && sol.listado && sol.asignacionAutomatica) {
+        const fecha = hoy();
+        const msg = await validarAsignacion(t.id, fecha, null);
+        if (msg) throw new ErrorNegocio(msg);
+        await tx.insert(schema.asignaciones).values({
+          congregacionId: u.congregacionId,
+          territorioId: t.id,
+          personaId,
+          fechaInicio: fecha,
+        });
+        const [automatica] = await tx
+          .insert(schema.solicitudesTerritorio)
+          .values({
+            congregacionId: u.congregacionId,
+            territorioId: t.id,
+            usuarioId: u.id,
+            personaId,
+            tipo: "solicitar",
+            estado: "aprobada",
+            resueltoEn: new Date(),
+          })
+          .returning({ id: schema.solicitudesTerritorio.id });
+        return { ...automatica, automatica: true as const };
+      }
+
       const [fila] = await tx
         .insert(schema.solicitudesTerritorio)
         .values({
@@ -100,10 +129,13 @@ export async function POST(req: Request, ctx: SlugParams) {
         .returning({ id: schema.solicitudesTerritorio.id });
       return fila;
     });
-    registrarEvento("solicitud_creada", { por: u.id, tipo: b.tipo, territorio: t?.id ?? null });
+    registrarEvento("solicitud_creada", { por: u.id, tipo: b.tipo, territorio: t?.id ?? null, automatica: "automatica" in s });
     return NextResponse.json(s, { status: 201 });
   } catch (e) {
     if (e instanceof ErrorNegocio) return error(e.message, e.status);
+    if (esDuplicado(e) || esClaveForanea(e)) {
+      return error("No se pudo asignar: el territorio ha cambiado. Revísalo y vuelve a intentarlo.", 409);
+    }
     throw e;
   }
 }
