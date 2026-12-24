@@ -1,5 +1,5 @@
 import { TerritoriosNoDisponible } from "@/components/TerritoriosNoDisponible";
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { Check } from "lucide-react";
 import { MiniaturaPlano } from "@/components/MiniaturaPlano";
 import { db, schema } from "@/db";
@@ -65,10 +65,27 @@ export default async function MisTerritoriosPage({ params }: { params: Promise<{
   const cfg = await configTerritorios(u.congregacionId);
   const sol = cfg.solicitudes;
   const max = cfg.maxPorPublicador;
+  // Territorios con una petición de asignación pendiente: no se ofrecen como libres
+  const conPeticionPendiente = new Set(
+    (
+      await db
+        .select({ territorioId: schema.solicitudesTerritorio.territorioId })
+        .from(schema.solicitudesTerritorio)
+        .where(
+          and(
+            eq(schema.solicitudesTerritorio.congregacionId, u.congregacionId),
+            eq(schema.solicitudesTerritorio.tipo, "solicitar"),
+            eq(schema.solicitudesTerritorio.estado, "pendiente"),
+          ),
+        )
+    )
+      .map((r) => r.territorioId)
+      .filter((id): id is number => id !== null),
+  );
   // Listado solo si está permitido y con las zonas marcadas. Los más antiguos primero (nunca completado, el primero).
   const libres = sol.permitir && sol.listado
     ? filas
-        .filter((f) => (f.estado === "disponible" || f.estado === "nunca") && sol.zonaIds.includes(f.zonaId))
+        .filter((f) => (f.estado === "disponible" || f.estado === "nunca") && sol.zonaIds.includes(f.zonaId) && !conPeticionPendiente.has(f.id))
         .sort((a, b) => (a.fechaRef ?? "").localeCompare(b.fechaRef ?? "") || compararCodigo(a.codigo, b.codigo))
         .slice(0, sol.limiteListado)
     : [];
