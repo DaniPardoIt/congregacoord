@@ -12,6 +12,9 @@ import { ApiForm } from "@/components/ApiForm";
 import { CorregirAsignacion } from "@/components/CorregirAsignacion";
 import { BotonEliminar } from "@/components/BotonEliminar";
 import { PlanoTerritorio } from "@/components/PlanoTerritorio";
+import { VisorPlano } from "@/components/VisorPlano";
+import { CompartirPlano } from "@/components/CompartirPlano";
+import { EditarTerritorioModal } from "@/components/EditarTerritorioModal";
 import { TablaDatos, type ColumnaDatos } from "@/components/TablaDatos";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MAX_ARCHIVO, TIPOS_ACEPTADOS } from "@/lib/archivos";
@@ -104,7 +107,32 @@ export default async function TerritorioPage({ params }: { params: Promise<{ slu
         <EtiquetaEstado estado={fila.estado} />
         {puedeGestionar && (
           <div className="ml-auto">
-            <BotonEliminar url={`${api}/territorios/${id}`} tipo="el territorio" nombre={nombreCompleto} aviso="También se eliminarán su historial de asignaciones y su plano." />
+            <EditarTerritorioModal
+              formulario={{
+                url: `${api}/territorios/${id}`,
+                method: "PATCH",
+                boton: "Guardar",
+                mensajeExito: "Datos guardados.",
+                campos: [
+                  { tipo: "texto", nombre: "codigo", etiqueta: "Código", defecto: t.codigo, requerido: true, maxLength: 20 },
+                  { tipo: "texto", nombre: "nombre", etiqueta: "Nombre", defecto: t.nombre ?? "", maxLength: 120 },
+                  { tipo: "select", nombre: "zonaId", etiqueta: "Zona", defecto: String(t.zonaId), opciones: zonas.map((z) => ({ valor: String(z.id), texto: z.nombre })) },
+                  { tipo: "textarea", nombre: "informacionAdicional", etiqueta: "Información adicional", defecto: t.informacionAdicional ?? "", ancho: "completo" },
+                  { tipo: "checkbox", nombre: "enRevision", etiqueta: "En revisión (no se puede asignar)", defecto: t.enRevision, ancho: "completo" },
+                ],
+              }}
+              plano={
+                <PlanoTerritorio
+                  api={api}
+                  territorioId={id}
+                  codigo={t.codigo}
+                  archivo={archivo ? { nombreArchivo: archivo.nombreArchivo, tipo: archivo.tipo, tamano: archivo.tamano, version: archivo.actualizadoEn.getTime() } : null}
+                  puedeEditar={puedeGestionar}
+                  tiposAceptados={TIPOS_ACEPTADOS}
+                  maxBytes={MAX_ARCHIVO}
+                />
+              }
+            />
           </div>
         )}
       </div>
@@ -125,17 +153,20 @@ export default async function TerritorioPage({ params }: { params: Promise<{ slu
         <p className="mt-2 text-sm text-muted-foreground">Última completada según el S-13 antes de las asignaciones registradas: {fmtFecha(t.ultimaCompletadaPrevia)}</p>
       )}
 
-      <div className="mt-4">
-        <PlanoTerritorio
-          api={api}
-          territorioId={id}
-          codigo={t.codigo}
-          archivo={archivo ? { nombreArchivo: archivo.nombreArchivo, tipo: archivo.tipo, tamano: archivo.tamano, version: archivo.actualizadoEn.getTime() } : null}
-          puedeEditar={puedeGestionar}
-          tiposAceptados={TIPOS_ACEPTADOS}
-          maxBytes={MAX_ARCHIVO}
-        />
-      </div>
+      <section className="mt-4 grid gap-2" aria-label="Plano">
+        {archivo && archivo.tipo !== "application/pdf" ? (
+          <>
+            <VisorPlano src={`${api}/territorios/${id}/archivo?v=${archivo.actualizadoEn.getTime()}`} alt={`Plano del territorio ${t.codigo}`} codigo={t.codigo} />
+            <div>
+              <CompartirPlano src={`${api}/territorios/${id}/archivo?v=${archivo.actualizadoEn.getTime()}`} codigo={t.codigo} tipo={archivo.tipo} />
+            </div>
+          </>
+        ) : archivo ? (
+          <p className="text-sm">Este plano está en PDF (formato anterior). <a href={`${api}/territorios/${id}/archivo?descargar=1&v=${archivo.actualizadoEn.getTime()}`} className="underline">Descargar</a></p>
+        ) : (
+          <p className="text-muted-foreground">Este territorio todavía no tiene plano.</p>
+        )}
+      </section>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {puedeAsignar && (
@@ -169,24 +200,6 @@ export default async function TerritorioPage({ params }: { params: Promise<{ slu
           </Card>
         )}
 
-        {puedeGestionar && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Nombre del territorio</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ApiForm
-                url={`${api}/territorios/${id}`}
-                method="PATCH"
-                boton="Guardar nombre"
-                variante="secundario"
-                mensajeExito="Nombre guardado."
-                disposicion="linea"
-                campos={[{ tipo: "texto", nombre: "nombre", etiqueta: "Nombre", defecto: t.nombre ?? "", maxLength: 120 }]}
-              />
-            </CardContent>
-          </Card>
-        )}
       </div>
 
       <h2 className="mt-8">Historial de asignaciones</h2>
@@ -234,27 +247,11 @@ export default async function TerritorioPage({ params }: { params: Promise<{ slu
             </CardContent>
           </Card>
 
-          {puedeGestionar && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Datos del territorio</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ApiForm
-                  url={`${api}/territorios/${id}`}
-                  method="PATCH"
-                  boton="Guardar datos"
-                  mensajeExito="Datos guardados."
-                  campos={[
-                    { tipo: "texto", nombre: "codigo", etiqueta: "Código", defecto: t.codigo, requerido: true, maxLength: 20 },
-                    { tipo: "select", nombre: "zonaId", etiqueta: "Zona", defecto: String(t.zonaId), opciones: zonas.map((z) => ({ valor: String(z.id), texto: z.nombre })) },
-                    { tipo: "textarea", nombre: "informacionAdicional", etiqueta: "Información adicional", defecto: t.informacionAdicional ?? "", ancho: "completo" },
-                    { tipo: "checkbox", nombre: "enRevision", etiqueta: "En revisión (no se puede asignar)", defecto: t.enRevision, ancho: "completo" },
-                  ]}
-                />
-              </CardContent>
-            </Card>
-          )}
+        </div>
+      )}
+      {puedeGestionar && (
+        <div className="mt-10 border-t pt-6">
+          <BotonEliminar url={`${api}/territorios/${id}`} tipo="el territorio" nombre={nombreCompleto} aviso="También se eliminarán su historial de asignaciones y su plano." />
         </div>
       )}
     </>
