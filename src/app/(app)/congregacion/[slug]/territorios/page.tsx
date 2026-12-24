@@ -7,7 +7,6 @@ import { listarTerritorios, listarZonas, NOMBRE_ESTADO, type Estado, type FilaTe
 import { compararCodigo, fmtFecha } from "@/lib/util";
 import { EtiquetaEstado, Punto } from "@/components/Semaforo";
 import { ApiForm } from "@/components/ApiForm";
-import { BotonEliminarFila, EliminarProvider } from "@/components/EliminarProvider";
 import { FiltrosListado } from "@/components/FiltrosListado";
 import { TablaDatos, type ColumnaDatos } from "@/components/TablaDatos";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -137,29 +136,26 @@ export default async function TerritoriosPage({ params, searchParams }: { params
 
       <p className="mb-3 text-sm text-muted-foreground">{totalFiltradas} territorios</p>
 
-      <EliminarProvider>
-        <TablaDatos<FilaTerritorio>
+      <TablaDatos<FilaTerritorio>
           columnas={columnas}
           filas={filas}
           claveFila={(t) => t.id}
           vacia="No hay territorios con estos filtros."
           grupo={agrupar ? (t, anterior) => (!anterior || anterior.zona !== t.zona ? <Link href={`${ruta}/territorios/zonas/${t.zonaId}`} className="underline-offset-4 hover:underline">{t.zona}</Link> : null) : undefined}
           claseFila={(t) => (t.semaforo === "ko" ? "bg-ko-soft" : t.semaforo === "warning" ? "bg-warning-soft" : undefined)}
-          acciones={
-            gestionar
-              ? (t) => (
-                  <BotonEliminarFila
-                    url={`${api}/territorios/${t.id}`}
-                    tipo="el territorio"
-                    nombre={t.nombre ? `${t.codigo} · ${t.nombre}` : t.codigo}
-                    variante="icono"
-                    aviso="También se eliminarán su historial de asignaciones y su plano."
-                  />
-                )
-              : undefined
-          }
+          vistaMovil={(t) => (
+            <Link href={`${ruta}/territorios/${t.id}`} className="flex min-h-11 flex-col justify-center gap-0.5 rounded-lg px-3 py-2 hover:no-underline">
+              <span className="flex items-center gap-2">
+                <span className="font-semibold">{t.codigo}</span>
+                <EtiquetaEstado estado={t.estado} />
+                <span className="ml-auto flex items-center gap-1.5 text-sm tabular-nums"><Punto s={t.semaforo} />{t.dias !== null ? `${t.dias} d` : ""}</span>
+              </span>
+              <span className="truncate text-sm text-muted-foreground">
+                {t.personaRef ?? (t.estado === "disponible" || t.estado === "nunca" ? (t.fechaRef ? `Disponible desde ${fmtFecha(t.fechaRef)}` : "Disponible") : t.nombre ?? "")}
+              </span>
+            </Link>
+          )}
         />
-      </EliminarProvider>
 
       <PaginacionListado pagina={paginaActual} total={totalFiltradas} urlBase={`${ruta}/territorios`} parametros={new URLSearchParams([...base, ["orden", orden], ...(desc ? [["dir", "desc"]] : [])])} />
 
