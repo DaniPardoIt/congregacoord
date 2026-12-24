@@ -125,6 +125,18 @@ export default async function TerritorioPage({ params }: { params: Promise<{ slu
         <p className="mt-2 text-sm text-muted-foreground">Última completada según el S-13 antes de las asignaciones registradas: {fmtFecha(t.ultimaCompletadaPrevia)}</p>
       )}
 
+      <div className="mt-4">
+        <PlanoTerritorio
+          api={api}
+          territorioId={id}
+          codigo={t.codigo}
+          archivo={archivo ? { nombreArchivo: archivo.nombreArchivo, tipo: archivo.tipo, tamano: archivo.tamano, version: archivo.actualizadoEn.getTime() } : null}
+          puedeEditar={puedeGestionar}
+          tiposAceptados={TIPOS_ACEPTADOS}
+          maxBytes={MAX_ARCHIVO}
+        />
+      </div>
+
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {puedeAsignar && (
           <Card>
@@ -175,18 +187,6 @@ export default async function TerritorioPage({ params }: { params: Promise<{ slu
             </CardContent>
           </Card>
         )}
-      </div>
-
-      <div className="mt-6">
-        <PlanoTerritorio
-          api={api}
-          territorioId={id}
-          codigo={t.codigo}
-          archivo={archivo ? { nombreArchivo: archivo.nombreArchivo, tipo: archivo.tipo, tamano: archivo.tamano, version: archivo.actualizadoEn.getTime() } : null}
-          puedeEditar={puedeGestionar}
-          tiposAceptados={TIPOS_ACEPTADOS}
-          maxBytes={MAX_ARCHIVO}
-        />
       </div>
 
       <h2 className="mt-8">Historial de asignaciones</h2>
